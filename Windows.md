@@ -64,7 +64,7 @@ Wi-Fi > Propriedades > TCP/IPv4 → Automático
 ```bat
 Tecla Windows + r > CMD > Execute como administrador
 
-netsh wlan shows networks
+netsh wlan show networks
 
 netsh wlan connect name="Nome_da_rede"
 ```
