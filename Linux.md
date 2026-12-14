@@ -40,6 +40,7 @@ Identificação de interface:
 ```sh
 # Lista interfaces de rede
 ip link
+iw dev
 
 # Exibe conexões gerenciadas pelo NetworkManager
 nmcli device status
@@ -47,7 +48,10 @@ nmcli device status
 
 Configuração de endereço IP:
 ```sh
-# Adicionar endereço IP à interface
+# Excluir IP antigo
+ip addr del 192.168.1.1/24 dev
+
+# Adicionar novo endereço IP à interface
 sudo ip addr add 192.168.1.100/24 dev wlp2s0
 
 # Define o gateway padrão
@@ -66,44 +70,58 @@ Ordem após o ``addr add``: [Endereço IP do dispositivo]/[Prefixo da rede]
 Configuração utilizando o comando ``nmcli``:
 ```sh
 # Lista as conexões disponíveis
-nmcli connection show
+nmcli dev wifi list
+
+# Descobrir interface de rede e IP respectivamente
+nmcli --get-values GENERAL.DEVICE,GENERAL.TYPE device show
+iw dev
+
+ip route
+ifconfig
+
+# Excluir IP antigo
+ip addr del 192.168.1.1/24 dev
 
 # Define o endereço IPv4 manualmente
-sudo nmcli connection modify "Wi-Fi" \
+sudo nmcli connection modify "network-ssid or uuid" \
 ipv4.method manual \
 ipv4.addresses 192.168.1.100/24 \
 ipv4.gateway 192.168.1.1
 
+nmcli connection up "network-ssid or uuid"
+
 # Configuração IPv6
-sudo nmcli connection modify "Wi-Fi" \
+sudo nmcli connection modify "network-ssid or uuid" \
 ipv6.method manual \
 ipv6.addresses "2001:db8::100/64" \
 ipv6.gateway "2001:db8::1" \
 ipv6.dns "2606:4700:4700::1111 2001:4860:4860::8888"
 
+nmcli connection up "network-ssid or uuid"
+
 # Configuração de DNS
-sudo nmcli connection modify "Wi-Fi" \
+sudo nmcli connection modify "network-ssid or uuid" \
 ipv4.dns "1.1.1.1 8.8.8.8"
 
 # Desconectar e reconectar para aplicar configurações
-sudo nmcli connection down "Wi-Fi"
-sudo nmcli connection up "Wi-Fi"
+sudo nmcli connection down "network-ssid or uuid"
+sudo nmcli connection up "network-ssid or uuid"
 
 # Exibição das configurações 
-nmcli device show
+nmcli device show DEVICE
 ip route
 ```
 
 #### Endereço IP dinâmico (DHCP)
 ```sh
-sudo nmcli connection modify "Wi-Fi" \
+sudo nmcli connection modify "network-ssid or uuid" \
 ipv4.method auto \
 ipv4.addresses "" \
 ipv4.gateway "" \
 ipv4.dns ""
 
-sudo nmcli connection down "Wi-Fi"
-sudo nmcli connection up "Wi-Fi"
+sudo nmcli connection down "network-ssid or uuid"
+sudo nmcli connection up "network-ssid or uuid"
 ```
 Renovação de DHCP com base em uma interface específica:
 ```sh
@@ -118,6 +136,9 @@ sudo dhclient wlp2s0
 ```sh
 # Limpa o cache DNS
 sudo resolvectl flush-caches
+
+# Modificar DNS
+nmcli connection modify "network-ssid or uuid" ipv4.dns "endereço-ip"
 
 # Exibe o estado do cache
 resolvectl statistics
@@ -134,10 +155,10 @@ nslookup google.com 8.8.8.8
 
 ```sh
 # Testa conectividade com um endereço IP
-ping -c 4 8.8.8.8
+ping -c4 8.8.8.8
 
 # Testa conectividade e resolução de nomes
-ping -c 4 google.com
+ping -c4 google.com
 
 # Consulta informações de DNS
 nslookup google.com
