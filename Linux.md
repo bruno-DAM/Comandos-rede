@@ -16,7 +16,7 @@ nmcli connection show
 nmcli connection up "Nome_da_rede"
 
 # Desconecta uma conexão específica
-nmcli connection down "Wi-Fi"
+nmcli connection down "Nome_da_rede ou UUID"
 ```
 
 #### Encontrar gateway
@@ -83,29 +83,29 @@ ifconfig
 ip addr del 192.168.1.1/24 dev
 
 # Define o endereço IPv4 manualmente
-sudo nmcli connection modify "network-ssid or uuid" \
+sudo nmcli connection modify "Nome_da_rede ou UUID" \
 ipv4.method manual \
 ipv4.addresses 192.168.1.100/24 \
 ipv4.gateway 192.168.1.1
 
-nmcli connection up "network-ssid or uuid"
+nmcli connection up "Nome_da_rede ou UUID"
 
 # Configuração IPv6
-sudo nmcli connection modify "network-ssid or uuid" \
+sudo nmcli connection modify "Nome_da_rede ou UUID" \
 ipv6.method manual \
 ipv6.addresses "2001:db8::100/64" \
 ipv6.gateway "2001:db8::1" \
 ipv6.dns "2606:4700:4700::1111 2001:4860:4860::8888"
 
-nmcli connection up "network-ssid or uuid"
+nmcli connection up "Nome_da_rede ou UUID"
 
 # Configuração de DNS
-sudo nmcli connection modify "network-ssid or uuid" \
+sudo nmcli connection modify "Nome_da_rede ou UUID" \
 ipv4.dns "1.1.1.1 8.8.8.8"
 
 # Desconectar e reconectar para aplicar configurações
-sudo nmcli connection down "network-ssid or uuid"
-sudo nmcli connection up "network-ssid or uuid"
+sudo nmcli connection down "Nome_da_rede ou UUID"
+sudo nmcli connection up "Nome_da_rede ou UUID"
 
 # Exibição das configurações 
 nmcli device show DEVICE
@@ -114,14 +114,14 @@ ip route
 
 #### Endereço IP dinâmico (DHCP)
 ```sh
-sudo nmcli connection modify "network-ssid or uuid" \
+sudo nmcli connection modify "Nome_da_rede ou UUID" \
 ipv4.method auto \
 ipv4.addresses "" \
 ipv4.gateway "" \
 ipv4.dns ""
 
-sudo nmcli connection down "network-ssid or uuid"
-sudo nmcli connection up "network-ssid or uuid"
+sudo nmcli connection down "Nome_da_rede ou UUID"
+sudo nmcli connection up "Nome_da_rede ou UUID"
 ```
 Renovação de DHCP com base em uma interface específica:
 ```sh
@@ -138,7 +138,7 @@ sudo dhclient wlp2s0
 sudo resolvectl flush-caches
 
 # Modificar DNS
-nmcli connection modify "network-ssid or uuid" ipv4.dns "endereço-ip"
+nmcli connection modify "Nome_da_rede ou UUID" ipv4.dns "endereço-ip"
 
 # Exibe o estado do cache
 resolvectl statistics
